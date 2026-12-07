@@ -1,6 +1,7 @@
 package by.delivery.main_service.event;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import by.delivery.main_service.repository.entity.Order;
@@ -17,11 +18,12 @@ public record OrderAcceptedEvent(
         String courierUserId,
         String courierName,
         OrderStatus status,
-        LocalDateTime assignedAt) {
+        LocalDateTime assignedAt,
+        List<String> otherCourierUserIds) {
 
     public static final String TYPE = "ORDER_ACCEPTED";
 
-    public static OrderAcceptedEvent from(Order order) {
+    public static OrderAcceptedEvent from(Order order, List<String> otherCourierUserIds) {
         return new OrderAcceptedEvent(
                 UUID.randomUUID(),
                 TYPE,
@@ -33,6 +35,7 @@ public record OrderAcceptedEvent(
                 order.getCourier().getUserId(),
                 order.getCourier().getFullName(),
                 order.getStatus(),
-                order.findStatusTime(OrderStatus.COURIER_ASSIGNED));
+                order.findStatusTime(OrderStatus.COURIER_ASSIGNED),
+                List.copyOf(otherCourierUserIds));
     }
 }

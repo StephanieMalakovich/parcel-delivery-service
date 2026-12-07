@@ -23,6 +23,12 @@ spring:
     properties:
       hibernate:
         format_sql: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:parcel}
+    password: ${RABBITMQ_PASSWORD:parcel}
+    connection-timeout: 2s
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
     enabled: true
@@ -33,6 +39,8 @@ spring:
           issuer-uri: ${KEYCLOAK_ISSUER_URI:http://127.0.0.1/realms/parcel}
           jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:9090/realms/parcel/protocol/openid-connect/certs}
 app:
+  messaging:
+    exchange: ${MESSAGING_EXCHANGE:parcel.events}
   security:
     user-id-claim: ${USER_ID_CLAIM:user_id}
   statistics:

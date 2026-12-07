@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: notification-client
+  main:
+    web-application-type: none
+    banner-mode: off
+
+client:
+  ws-url: ${NOTIFY_WS_URL:ws://127.0.0.1/ws}
+  token-url: ${NOTIFY_TOKEN_URL:http://127.0.0.1/realms/parcel/protocol/openid-connect/token}
+  client-id: ${NOTIFY_CLIENT_ID:parcel-notify-client}
+  reconnect-delay: 5s
+
+logging:
+  level:
+    root: WARN
+    by.delivery.notification_client: INFO

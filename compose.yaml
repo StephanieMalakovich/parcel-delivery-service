@@ -34,9 +34,14 @@ services:
       KEYCLOAK_ISSUER_URI: http://127.0.0.1/realms/parcel
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/parcel/protocol/openid-connect/certs
       KEYCLOAK_CLIENT_ID: parcel-app
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-parcel}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-parcel}
       KEYCLOAK_CLIENT_SECRET: 28bRswklX0bXsY76ijpq7QL2ReNYdOonWvTvYagQDrEnBM1OI0L7UkjwqrxY4ojOi4g5DXrG5lSUHwnniA7anx
     depends_on:
       primary-db:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
       keycloak:
         condition: service_started
@@ -77,6 +82,65 @@ services:
     depends_on:
       stats-db:
         condition: service_healthy
+  # Broker 1: события для уведомлений в реальном времени
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-parcel}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-parcel}
+    ports:
+      - "127.0.0.1:5672:5672"     # AMQP — для запуска сервисов из IDE
+      - "127.0.0.1:15672:15672"   # веб-консоль RabbitMQ: http://127.0.0.1:15672
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # Notification Service (Socket Service): RabbitMQ → WebSocket (STOMP)
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: parcel-notifications
+    restart: unless-stopped
+    expose:
+      - "8081"
+    environment:
+      SERVER_PORT: 8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-parcel}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-parcel}
+      KEYCLOAK_ISSUER_URI: http://127.0.0.1/realms/parcel
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/parcel/protocol/openid-connect/certs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - default
+      - keycloak_net
+
+  # Клиент уведомлений. Не стартует с "up": запускается вручную в отдельном терминале
+  #   docker compose run --rm notification-client --login=courier1 --password=<пароль>
+  notification-client:
+    build:
+      context: ./notification-client
+      dockerfile: Dockerfile
+    profiles: ["client"]
+    environment:
+      NOTIFY_WS_URL: ws://nginx/ws
+      NOTIFY_TOKEN_URL: http://nginx/realms/parcel/protocol/openid-connect/token
+    depends_on:
+      - nginx
+
   keycloak_db:
     image: postgres:18
     container_name: keycloak_postgres
@@ -130,6 +194,8 @@ services:
     depends_on:
       app:
         condition: service_started
+      notification-service:
+        condition: service_started
       keycloak:
         condition: service_started
     networks:
@@ -139,6 +205,7 @@ volumes:
   primary_db_data:
   keycloak_db_data:
   stats_db_data:
+  rabbitmq_data:
 networks:
   default: {}
   keycloak_net: {}

@@ -134,6 +134,8 @@ class OrderServiceIntegrationTest {
                     assertThat(event.orderId()).isEqualTo(created.id());
                     assertThat(event.zoneId()).isEqualTo(zone.getId());
                     assertThat(event.clientId()).isEqualTo(client.getId());
+                    assertThat(event.courierUserIds())
+                            .containsExactlyInAnyOrder(a.getUserId(), b.getUserId());
                 });
     }
 

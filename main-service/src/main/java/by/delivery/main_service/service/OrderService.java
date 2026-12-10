@@ -77,8 +77,8 @@ public class OrderService {
 
         Order saved = orderRepository.save(order);
 
-        notifyCouriersOfZone(saved, zone);
-        eventPublisher.publishEvent(NewOrderEvent.from(saved));
+        List<String> zoneCourierUserIds = notifyCouriersOfZone(saved, zone);
+        eventPublisher.publishEvent(NewOrderEvent.from(saved, zoneCourierUserIds));
         return OrderResponse.from(saved);
     }
 
@@ -104,7 +104,10 @@ public class OrderService {
 
         notificationService.notifyUser(order.getClient().getUserId(), NotificationType.ORDER_ASSIGNED,
                 "По заказу #" + orderId + " назначен курьер " + courier.getFullName());
-        eventPublisher.publishEvent(OrderAcceptedEvent.from(order));
+        List<String> otherCourierUserIds = courierUserIdsOfZone(order.getZone().getId()).stream()
+                .filter(userId -> !Objects.equals(userId, courier.getUserId()))
+                .toList();
+        eventPublisher.publishEvent(OrderAcceptedEvent.from(order, otherCourierUserIds));
         return OrderResponse.from(order);
     }
 
@@ -281,14 +284,21 @@ public class OrderService {
         return courierZoneRepository.existsByCourier_IdAndZone_Id(courier.getId(), order.getZone().getId());
     }
 
-    private void notifyCouriersOfZone(Order order, Zone zone) {
-        List<String> courierUserIds = courierZoneRepository.findByZone_Id(zone.getId()).stream()
-                .map(link -> link.getCourier().getUserId())
-                .toList();
+
+    private List<String> notifyCouriersOfZone(Order order, Zone zone) {
+        List<String> courierUserIds = courierUserIdsOfZone(zone.getId());
 
         notificationService.notifyUsers(courierUserIds, NotificationType.NEW_ORDER_AVAILABLE,
                 "Новая заявка #" + order.getId() + " (" + zone.getName() + "): "
                         + order.getPickupAddress() + " → " + order.getDeliveryAddress());
+        return courierUserIds;
+    }
+
+    private List<String> courierUserIdsOfZone(Integer zoneId) {
+        return courierZoneRepository.findByZone_Id(zoneId).stream()
+                .map(link -> link.getCourier().getUserId())
+                .distinct()
+                .toList();
     }
 
     private static void validate(CreateOrderRequest request) {

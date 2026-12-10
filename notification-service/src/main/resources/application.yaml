@@ -1,0 +1,32 @@
+server:
+  port: ${SERVER_PORT:8081}
+
+spring:
+  application:
+    name: notification-service
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:parcel}
+    password: ${RABBITMQ_PASSWORD:parcel}
+    listener:
+      simple:
+        prefetch: 10
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+
+app:
+  notifications:
+    exchange: ${MESSAGING_EXCHANGE:parcel.events}
+    queue: notification.events
+    dead-letter-exchange: parcel.events.dlx
+    dead-letter-queue: notification.events.dlq
+  security:
+    jwt:
+      issuer-uri: ${KEYCLOAK_ISSUER_URI:http://127.0.0.1/realms/parcel}
+      jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:9090/realms/parcel/protocol/openid-connect/certs}
+      roles-claim: parcel_roles

@@ -12,6 +12,8 @@ public record NewReviewEvent(
         Integer reviewId,
         Integer orderId,
         Integer courierId,
+        String courierUserId,
+        String courierName,
         Integer rating,
         String comment,
         LocalDateTime createdAt) {
@@ -26,6 +28,8 @@ public record NewReviewEvent(
                 review.getId(),
                 review.getOrder().getId(),
                 review.getCourier().getId(),
+                review.getCourier().getUserId(),
+                review.getCourier().getFullName(),
                 review.getRating().intValue(),
                 review.getComment(),
                 review.getCreatedAt());

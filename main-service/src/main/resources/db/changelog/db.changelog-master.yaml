@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: you
+      changes:
+        - tagDatabase:
+            tag: baseline
+  - include:
+      file: db/changelog/changes/001-schema.yaml
+  - include:
+      file: db/changelog/changes/003-check-constraints.yaml
+  - include:
+      file: db/changelog/changes/004-order-status-history.yaml
+  - include:
+      file: db/changelog/changes/005-user-id-to-keycloak-sub.yaml
+  - include:
+      file: db/changelog/changes/006-statistics-outbox.yaml

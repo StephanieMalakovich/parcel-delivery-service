@@ -1,0 +1,201 @@
+name: parcel-delivery
+services:
+  primary-db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: primarydb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PRIMARY_DB_PASSWORD:-dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - primary_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d primarydb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    build:
+      context: .
+      dockerfile: main-service/Dockerfile
+    container_name: parcel-app
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://primary-db:5432/primarydb
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${PRIMARY_DB_PASSWORD:-dev_password}
+      STATS_GRPC_TARGET: dns:///stats-service:9090
+      STATS_TIME_ZONE: ${STATS_TIME_ZONE:-UTC}
+      TZ: ${STATS_TIME_ZONE:-UTC}
+      KEYCLOAK_ISSUER_URI: http://127.0.0.1/realms/parcel
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/parcel/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_ID: parcel-app
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-parcel}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-parcel}
+      KEYCLOAK_CLIENT_SECRET: 28bRswklX0bXsY76ijpq7QL2ReNYdOonWvTvYagQDrEnBM1OI0L7UkjwqrxY4ojOi4g5DXrG5lSUHwnniA7anx
+    depends_on:
+      primary-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - default
+      - keycloak_net
+  stats-db:
+    image: postgres:18
+    container_name: stats_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: statsdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${STATS_DB_PASSWORD:-dev_password}
+    ports:
+      - "5434:5432"
+    volumes:
+      - stats_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d statsdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  stats-service:
+    build:
+      context: ./stats-service
+      dockerfile: Dockerfile
+    container_name: parcel-stats
+    restart: unless-stopped
+    expose:
+      - "9090"
+    environment:
+      STATS_DB_URL: jdbc:postgresql://stats-db:5432/statsdb
+      STATS_DB_USER: postgres
+      STATS_DB_PASSWORD: ${STATS_DB_PASSWORD:-dev_password}
+      GRPC_PORT: 9090
+      STATS_TIME_ZONE: ${STATS_TIME_ZONE:-UTC}
+    depends_on:
+      stats-db:
+        condition: service_healthy
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+  notification-service:
+    build:
+      context: ./notification-service
+      dockerfile: Dockerfile
+    container_name: parcel-notifications
+    restart: unless-stopped
+    expose:
+      - "8081"
+    environment:
+      SERVER_PORT: 8081
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: ${RABBITMQ_USER:-parcel}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:-parcel}
+      KEYCLOAK_ISSUER_URI: http://127.0.0.1/realms/parcel
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/parcel/protocol/openid-connect/certs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+    networks:
+      - default
+      - keycloak_net
+  notification-client:
+    build:
+      context: ./notification-client
+      dockerfile: Dockerfile
+    profiles: ["client"]
+    environment:
+      NOTIFY_WS_URL: ws://nginx/ws
+      NOTIFY_TOKEN_URL: http://nginx/realms/parcel/protocol/openid-connect/token
+    depends_on:
+      - nginx
+  keycloak_db:
+    image: postgres:18
+    container_name: keycloak_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${PRIMARY_DB_PASSWORD:-dev_password}
+    ports:
+      - "5433:5432"
+    volumes:
+      - keycloak_db_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d keycloak"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - keycloak_net
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.1
+    container_name: keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: keycloak_db
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_USERNAME: postgres
+      KC_DB_PASSWORD: ${PRIMARY_DB_PASSWORD:-dev_password}
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_HOSTNAME: http://127.0.0.1
+      KC_HOSTNAME_ADMIN: http://127.0.0.1:9090
+      KC_PROXY_HEADERS: xforwarded
+    volumes:
+      - ./keycloak/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
+    depends_on:
+      keycloak_db:
+        condition: service_healthy
+    networks:
+      - keycloak_net
+  nginx:
+    image: nginx:alpine
+    container_name: parcel-nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:80:80"
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      app:
+        condition: service_started
+      notification-service:
+        condition: service_started
+      keycloak:
+        condition: service_started
+    networks:
+      - default
+      - keycloak_net
+volumes:
+  primary_db_data:
+  keycloak_db_data:
+  stats_db_data:
+  rabbitmq_data:
+networks:
+  default: {}
+  keycloak_net: {}

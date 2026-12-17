@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package delivery.stats.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option java_multiple_files = true;
+option java_package = "by.delivery.stats.grpc";
+option java_outer_classname = "StatisticsProto";
+
+service StatisticsService {
+  rpc GetCourierStats(CourierStatsRequest) returns (CourierStatsResponse);
+
+  rpc GetAdminOverview(AdminOverviewRequest) returns (AdminOverviewResponse);
+
+  rpc RecordAnalyticsEvent(RecordAnalyticsEventRequest) returns (RecordAnalyticsEventResponse);
+}
+
+message RecordAnalyticsEventRequest {
+  string event_id = 1;
+  oneof fact {
+    OrderDelivered order_delivered = 2;
+    OrderCancelled order_cancelled = 3;
+    ReviewCreated review_created = 4;
+    CourierUpdated courier_updated = 5;
+  }
+}
+
+message RecordAnalyticsEventResponse {}
+
+message OrderDelivered {
+  int32 order_id = 1;
+  int32 courier_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  google.protobuf.Timestamp assigned_at = 4;
+  google.protobuf.Timestamp picked_up_at = 5;
+  google.protobuf.Timestamp delivered_at = 6;
+}
+
+message OrderCancelled {
+  enum Initiator {
+    INITIATOR_UNSPECIFIED = 0;
+    CLIENT = 1;
+    ADMIN = 2;
+  }
+  int32 order_id = 1;
+  optional int32 courier_id = 2;
+  Initiator cancelled_by = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp assigned_at = 5;
+  google.protobuf.Timestamp picked_up_at = 6;
+  google.protobuf.Timestamp cancelled_at = 7;
+}
+
+message ReviewCreated {
+  int32 review_id = 1;
+  int32 order_id = 2;
+  int32 courier_id = 3;
+  int32 rating = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message CourierUpdated {
+  int32 courier_id = 1;
+  string full_name = 2;
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+message Period {
+  google.protobuf.Timestamp from = 1;
+  google.protobuf.Timestamp to = 2;
+}
+
+message CourierStatsRequest {
+  int32 courier_id = 1;
+  Period period = 2;
+}
+
+message CourierStatsResponse {
+  int32 courier_id = 1;
+  string full_name = 2;
+  int64 delivered_count = 3;
+  optional double average_rating = 4;
+  int64 rated_reviews_count = 5;
+  int64 pending_reviews_count = 6;
+  optional double average_delivery_minutes = 7;
+}
+
+message AdminOverviewRequest {
+  Period period = 1;
+}
+
+message AdminOverviewResponse {
+  int64 delivered_count = 1;
+  int64 cancelled_count = 2;
+  int64 cancelled_by_client_count = 3;
+  int64 cancelled_by_admin_count = 4;
+  double cancelled_percent = 5;
+  optional double average_assignment_minutes = 6;
+  optional double average_delivery_minutes = 7;
+  repeated CourierRating courier_ratings = 8;
+}
+
+message CourierRating {
+  int32 position = 1;
+  int32 courier_id = 2;
+  string full_name = 3;
+  optional double average_rating = 4;
+  int64 rated_reviews_count = 5;
+  int64 delivered_count = 6;
+}

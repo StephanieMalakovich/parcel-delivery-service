@@ -1,6 +1,5 @@
 server:
   port: ${SERVER_PORT:8081}
-
 spring:
   application:
     name: notification-service
@@ -18,7 +17,6 @@ spring:
           max-attempts: 3
           initial-interval: 1s
           multiplier: 2
-
 app:
   notifications:
     exchange: ${MESSAGING_EXCHANGE:parcel.events}

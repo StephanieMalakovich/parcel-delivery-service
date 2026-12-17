@@ -43,7 +43,7 @@ import io.grpc.StatusRuntimeException;
 @SpringBootTest(properties = "stats.time-zone=UTC")
 @AutoConfigureTestGrpcTransport
 @ImportGrpcClients(types = StatisticsServiceGrpc.StatisticsServiceBlockingStub.class)
-@Import({ TestcontainersConfiguration.class, StatisticsGrpcIntegrationTest.FixedClockConfig.class })
+@Import({TestcontainersConfiguration.class, StatisticsGrpcIntegrationTest.FixedClockConfig.class})
 class StatisticsGrpcIntegrationTest {
 
     static final LocalDateTime NOW = LocalDateTime.of(2026, 11, 20, 12, 0);
@@ -72,12 +72,9 @@ class StatisticsGrpcIntegrationTest {
     @Test
     void courierStatsCountDeliveriesRatingAndDeliveryTime() {
         handle(courierUpdated(1, "Иван Петров"));
-        // доставки: 30 и 50 минут от «забрал» до «доставил»
         handle(delivered(101, 1, NOW.minusDays(3), 30));
         handle(delivered(102, 1, NOW.minusDays(2), 50));
-        // отмена не считается доставкой
         handle(cancelled(103, 1, OrderCancelled.Initiator.CLIENT, NOW.minusDays(1)));
-        // старый отзыв учитывается в рейтинге, свежий — ещё нет
         handle(review(201, 101, 1, 5, NOW.minusDays(10)));
         handle(review(202, 102, 1, 1, NOW.minusDays(1)));
 
@@ -122,7 +119,7 @@ class StatisticsGrpcIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(longs = { 0, SEVEN_DAYS_IN_SECONDS - 1, SEVEN_DAYS_IN_SECONDS })
+    @ValueSource(longs = {0, SEVEN_DAYS_IN_SECONDS - 1, SEVEN_DAYS_IN_SECONDS})
     void adminIncludesReviewImmediatelyWhileCourierWaitsSevenDays(long reviewAgeSeconds) {
         handle(review(201, 101, 1, 5, NOW.minusSeconds(reviewAgeSeconds)));
 
@@ -252,7 +249,7 @@ class StatisticsGrpcIntegrationTest {
     }
 
     private static RecordAnalyticsEventRequest delivered(int orderId, int courierId,
-            LocalDateTime deliveredAt, int minutes) {
+                                                         LocalDateTime deliveredAt, int minutes) {
         LocalDateTime pickedUpAt = deliveredAt.minusMinutes(minutes);
         LocalDateTime createdAt = pickedUpAt.minusMinutes(30);
         return event().setOrderDelivered(OrderDelivered.newBuilder().setOrderId(orderId).setCourierId(courierId)
@@ -261,8 +258,8 @@ class StatisticsGrpcIntegrationTest {
     }
 
     private static RecordAnalyticsEventRequest cancelled(int orderId, Integer courierId,
-            OrderCancelled.Initiator cancelledBy,
-            LocalDateTime cancelledAt) {
+                                                         OrderCancelled.Initiator cancelledBy,
+                                                         LocalDateTime cancelledAt) {
         LocalDateTime createdAt = cancelledAt.minusHours(1);
         var fact = OrderCancelled.newBuilder().setOrderId(orderId).setCancelledBy(cancelledBy)
                 .setCreatedAt(timestamp(createdAt)).setCancelledAt(timestamp(cancelledAt));
@@ -273,7 +270,7 @@ class StatisticsGrpcIntegrationTest {
     }
 
     private static RecordAnalyticsEventRequest review(int reviewId, int orderId, int courierId, int rating,
-            LocalDateTime createdAt) {
+                                                      LocalDateTime createdAt) {
         return event().setReviewCreated(ReviewCreated.newBuilder()
                 .setReviewId(reviewId).setOrderId(orderId).setCourierId(courierId)
                 .setRating(rating).setCreatedAt(timestamp(createdAt))).build();

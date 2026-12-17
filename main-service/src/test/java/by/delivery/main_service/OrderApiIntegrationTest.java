@@ -243,7 +243,8 @@ class OrderApiIntegrationTest {
 
     private int createCourier(String userId, int zoneId) throws Exception {
         MvcResult result = send(post("/api/v1/couriers"), null,
-                "{\"userId\": \"" + userId + "\", \"fullName\": \"Курьер " + userId + "\", \"zoneIds\": [" + zoneId + "]}")
+                "{\"userId\": \"" + userId + "\", \"fullName\": \"Курьер " + userId + "\", \"zoneIds\": [" + zoneId
+                        + "]}")
                 .andExpect(status().isCreated())
                 .andReturn();
         return JsonPath.read(body(result), "$.id");
@@ -268,9 +269,10 @@ class OrderApiIntegrationTest {
     }
 
     private ResultActions send(
-            org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
-            String userId,
-            String json) throws Exception {
+                               org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request,
+                               String userId,
+                               String json)
+            throws Exception {
         request.characterEncoding(StandardCharsets.UTF_8);
         if (json != null) {
             request.contentType(MediaType.APPLICATION_JSON).content(json);

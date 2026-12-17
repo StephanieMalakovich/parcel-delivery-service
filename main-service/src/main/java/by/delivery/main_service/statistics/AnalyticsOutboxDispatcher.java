@@ -60,8 +60,6 @@ public class AnalyticsOutboxDispatcher {
                 markFailed(pending.id(), code.name());
                 return true;
             }
-            // Keep the same event ID even if the remote transaction committed before the
-            // response was lost.
             int retryDelaySeconds = Math.min(60, 1 << Math.min(pending.attempts(), 6));
             jdbc.sql("""
                     UPDATE statistics_outbox SET attempts = attempts + 1,

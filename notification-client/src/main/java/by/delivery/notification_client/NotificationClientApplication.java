@@ -8,8 +8,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @ConfigurationPropertiesScan
 public class NotificationClientApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(NotificationClientApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(NotificationClientApplication.class, args);
+    }
 
 }

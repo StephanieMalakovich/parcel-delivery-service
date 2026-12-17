@@ -1,5 +1,4 @@
 databaseChangeLog:
-
   - changeSet:
       id: 004-create-order-status-history
       author: delivery
@@ -7,10 +6,10 @@ databaseChangeLog:
         - createTable:
             tableName: order_status_history
             columns:
-              - column: { name: id, type: integer, autoIncrement: true, constraints: { primaryKey: true, nullable: false } }
-              - column: { name: order_id, type: integer, constraints: { nullable: false } }
-              - column: { name: status, type: varchar(30), constraints: { nullable: false } }
-              - column: { name: changed_at, type: timestamp, constraints: { nullable: false } }
+              - column: {name: id, type: integer, autoIncrement: true, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: order_id, type: integer, constraints: {nullable: false}}
+              - column: {name: status, type: varchar(30), constraints: {nullable: false}}
+              - column: {name: changed_at, type: timestamp, constraints: {nullable: false}}
         - addForeignKeyConstraint:
             baseTableName: order_status_history
             baseColumnNames: order_id
@@ -22,8 +21,8 @@ databaseChangeLog:
             tableName: order_status_history
             indexName: idx_order_status_history_order_status
             columns:
-              - column: { name: order_id }
-              - column: { name: status }
+              - column: {name: order_id}
+              - column: {name: status}
         - sql:
             sql: |
               ALTER TABLE order_status_history
@@ -32,12 +31,10 @@ databaseChangeLog:
       rollback:
         - dropTable:
             tableName: order_status_history
-
   - changeSet:
       id: 004-move-order-times-to-history
       author: delivery
       changes:
-        # Перенос уже существующих данных: создание заказа и каждый заполненный этап
         - sql:
             sql: |
               INSERT INTO order_status_history (order_id, status, changed_at)
@@ -70,10 +67,10 @@ databaseChangeLog:
         - addColumn:
             tableName: orders
             columns:
-              - column: { name: assigned_at, type: timestamp }
-              - column: { name: picked_up_at, type: timestamp }
-              - column: { name: delivered_at, type: timestamp }
-              - column: { name: cancelled_at, type: timestamp }
+              - column: {name: assigned_at, type: timestamp}
+              - column: {name: picked_up_at, type: timestamp}
+              - column: {name: delivered_at, type: timestamp}
+              - column: {name: cancelled_at, type: timestamp}
         - sql:
             sql: |
               UPDATE orders o SET assigned_at = (

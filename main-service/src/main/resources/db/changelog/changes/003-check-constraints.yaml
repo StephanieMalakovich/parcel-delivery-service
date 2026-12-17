@@ -1,5 +1,4 @@
 databaseChangeLog:
-
   - changeSet:
       id: 003-check-constraints
       author: delivery
@@ -32,7 +31,7 @@ databaseChangeLog:
                                   'ORDER_CANCELLED', 'NEW_REVIEW'));
       rollback:
         - sql:
-            sql: |
+            sql: |-
               ALTER TABLE notifications DROP CONSTRAINT ck_notifications_type;
               ALTER TABLE reviews DROP CONSTRAINT ck_reviews_rating;
               ALTER TABLE parcels DROP CONSTRAINT ck_parcels_weight;
@@ -40,3 +39,4 @@ databaseChangeLog:
               ALTER TABLE orders DROP CONSTRAINT ck_orders_cancelled_by;
               ALTER TABLE orders DROP CONSTRAINT ck_orders_status;
               ALTER TABLE couriers DROP CONSTRAINT ck_couriers_status;
+

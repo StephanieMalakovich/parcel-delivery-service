@@ -20,7 +20,7 @@ class RequestIdInterceptor implements ServerInterceptor {
 
     @Override
     public <Q, R> ServerCall.Listener<Q> interceptCall(ServerCall<Q, R> call, Metadata headers,
-            ServerCallHandler<Q, R> next) {
+                                                       ServerCallHandler<Q, R> next) {
         String id = headers.get(HEADER);
         if (id == null || !id.matches("[a-zA-Z0-9-]{1,64}")) {
             return next.startCall(call, headers);

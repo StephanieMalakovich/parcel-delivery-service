@@ -188,7 +188,7 @@ class StatisticsApiIntegrationTest {
 
         @Override
         public void recordAnalyticsEvent(RecordAnalyticsEventRequest request,
-                StreamObserver<RecordAnalyticsEventResponse> observer) {
+                                         StreamObserver<RecordAnalyticsEventResponse> observer) {
             attempts.add(request);
             respond(observer, RecordAnalyticsEventResponse.getDefaultInstance());
         }
@@ -206,7 +206,7 @@ class StatisticsApiIntegrationTest {
     private static class RequestIdCapture implements ServerInterceptor {
         @Override
         public <Q, R> ServerCall.Listener<Q> interceptCall(ServerCall<Q, R> call, Metadata headers,
-                ServerCallHandler<Q, R> next) {
+                                                           ServerCallHandler<Q, R> next) {
             String id = headers.get(Metadata.Key.of("x-request-id", Metadata.ASCII_STRING_MARSHALLER));
             return Contexts.interceptCall(Context.current().withValue(REQUEST_ID, id), call, headers, next);
         }

@@ -70,7 +70,7 @@ public class NotificationStompClient {
         connectHeaders.add("Authorization", "Bearer " + token.value());
 
         stompClient.connectAsync(properties.wsUrl(), new WebSocketHttpHeaders(), connectHeaders,
-                        new SessionHandler(token))
+                new SessionHandler(token))
                 .whenComplete((connected, error) -> {
                     if (error != null) {
                         printer.error("подключение не удалось: " + rootMessage(error));

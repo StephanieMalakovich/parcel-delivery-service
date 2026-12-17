@@ -37,8 +37,6 @@ public class EventProcessingService {
             return;
         }
 
-        // The marker and the fact commit together; an invalid payload leaves neither
-        // behind.
         switch (event.getFactCase()) {
             case ORDER_DELIVERED -> apply(event.getOrderDelivered());
             case ORDER_CANCELLED -> apply(event.getOrderCancelled());
@@ -75,8 +73,8 @@ public class EventProcessingService {
     }
 
     private void writeOrder(int id, Integer courierId, String status, String cancelledBy, LocalDateTime createdAt,
-            LocalDateTime assignedAt, LocalDateTime pickedUpAt, LocalDateTime deliveredAt,
-            LocalDateTime cancelledAt) {
+                            LocalDateTime assignedAt, LocalDateTime pickedUpAt, LocalDateTime deliveredAt,
+                            LocalDateTime cancelledAt) {
         jdbc.sql("""
                 INSERT INTO order_facts
                     (order_id, courier_id, status, cancelled_by, created_at, assigned_at,

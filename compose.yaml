@@ -82,18 +82,14 @@ services:
     depends_on:
       stats-db:
         condition: service_healthy
-  # Broker 1: события для уведомлений в реальном времени
   rabbitmq:
     image: rabbitmq:4-management
     container_name: rabbitmq
     hostname: rabbitmq
     restart: unless-stopped
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-parcel}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-parcel}
     ports:
-      - "127.0.0.1:5672:5672"     # AMQP — для запуска сервисов из IDE
-      - "127.0.0.1:15672:15672"   # веб-консоль RabbitMQ: http://127.0.0.1:15672
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -102,8 +98,6 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
-
-  # Notification Service (Socket Service): RabbitMQ → WebSocket (STOMP)
   notification-service:
     build:
       context: ./notification-service
@@ -127,9 +121,6 @@ services:
     networks:
       - default
       - keycloak_net
-
-  # Клиент уведомлений. Не стартует с "up": запускается вручную в отдельном терминале
-  #   docker compose run --rm notification-client --login=courier1 --password=<пароль>
   notification-client:
     build:
       context: ./notification-client
@@ -140,7 +131,6 @@ services:
       NOTIFY_TOKEN_URL: http://nginx/realms/parcel/protocol/openid-connect/token
     depends_on:
       - nginx
-
   keycloak_db:
     image: postgres:18
     container_name: keycloak_postgres

@@ -6,4 +6,4 @@ databaseChangeLog:
         - addColumn:
             tableName: courier_facts
             columns:
-              - column: { name: updated_at, type: timestamptz }
+              - column: {name: updated_at, type: timestamptz}

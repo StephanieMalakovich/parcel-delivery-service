@@ -123,7 +123,7 @@ class SecurityIntegrationTest {
     @Test
     void givenAnyRole_whenReadsZonesAndNotifications_thenOk() throws Exception {
         for (RequestPostProcessor user : new RequestPostProcessor[] {
-                TestJwt.customer("1001"), TestJwt.courier("2001"), TestJwt.admin() }) {
+                TestJwt.customer("1001"), TestJwt.courier("2001"), TestJwt.admin()}) {
             mockMvc.perform(get("/api/v1/zones").with(user)).andExpect(status().isOk());
             mockMvc.perform(get("/api/v1/notifications").with(user)).andExpect(status().isOk());
             mockMvc.perform(get("/api/v1/notifications/unread-count").with(user)).andExpect(status().isOk());

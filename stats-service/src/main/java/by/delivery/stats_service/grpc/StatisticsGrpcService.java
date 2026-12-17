@@ -51,7 +51,7 @@ public class StatisticsGrpcService extends StatisticsServiceGrpc.StatisticsServi
 
     @Override
     public void recordAnalyticsEvent(RecordAnalyticsEventRequest request,
-            StreamObserver<RecordAnalyticsEventResponse> responseObserver) {
+                                     StreamObserver<RecordAnalyticsEventResponse> responseObserver) {
         respond(responseObserver, "RecordAnalyticsEvent", () -> {
             eventProcessingService.record(request);
             log.info("[gRPC] eventId={} fact={} saved or already applied", request.getEventId(), request.getFactCase());

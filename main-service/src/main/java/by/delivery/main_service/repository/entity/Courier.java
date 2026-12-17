@@ -54,8 +54,8 @@ public class Courier {
     private List<Review> reviews = new ArrayList<>();
 
     @ToString.Exclude
-    @OneToMany(mappedBy = "courier", cascade = { CascadeType.PERSIST,
-            CascadeType.MERGE }, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "courier", cascade = {CascadeType.PERSIST,
+            CascadeType.MERGE}, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<CourierZone> zoneLinks = new HashSet<>();
 
 }

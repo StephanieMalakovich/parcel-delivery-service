@@ -106,7 +106,8 @@ class NotificationComposerTest {
 
     @Test
     void statusChangedToCancelledIsIgnoredToAvoidDuplicates() {
-        DeliveryEvent event = event(DeliveryEvent.ORDER_STATUS_CHANGED, "CANCELLED", "ADMIN", null, COURIER, null, null);
+        DeliveryEvent event = event(DeliveryEvent.ORDER_STATUS_CHANGED, "CANCELLED", "ADMIN", null, COURIER, null,
+                null);
 
         assertThat(composer.compose(event)).isEmpty();
     }

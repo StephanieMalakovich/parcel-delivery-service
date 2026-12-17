@@ -420,8 +420,6 @@ class OrderServiceIntegrationTest {
                 .isInstanceOf(EntityNotFoundException.class);
     }
 
-    // ===================== вспомогательные методы =====================
-
     private Zone newZone() {
         Zone zone = new Zone();
         zone.setName("Тест-зона-" + SEQ.incrementAndGet());

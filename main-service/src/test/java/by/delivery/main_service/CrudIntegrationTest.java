@@ -170,8 +170,8 @@ class CrudIntegrationTest {
         assertThat(courierZoneRepository.findByCourier_Id(courier.getId())).hasSize(1);
 
         // When: удаление связи
-        tx.executeWithoutResult(status ->
-                courierZoneRepository.deleteByCourier_IdAndZone_Id(courier.getId(), zone.getId()));
+        tx.executeWithoutResult(
+                status -> courierZoneRepository.deleteByCourier_IdAndZone_Id(courier.getId(), zone.getId()));
 
         // Then
         assertThat(courierZoneRepository.existsByCourier_IdAndZone_Id(courier.getId(), zone.getId())).isFalse();

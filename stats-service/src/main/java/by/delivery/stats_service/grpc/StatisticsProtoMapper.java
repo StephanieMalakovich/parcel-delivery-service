@@ -94,7 +94,6 @@ public class StatisticsProtoMapper {
     public Instant toInstant(Timestamp timestamp) {
         long seconds = timestamp.getSeconds();
         int nanos = timestamp.getNanos();
-        // The allowed Protobuf Timestamp range is UTC years 0001 through 9999.
         if (seconds < -62_135_596_800L || seconds > 253_402_300_799L || nanos < 0 || nanos > 999_999_999) {
             throw new IllegalArgumentException("Некорректная метка времени");
         }

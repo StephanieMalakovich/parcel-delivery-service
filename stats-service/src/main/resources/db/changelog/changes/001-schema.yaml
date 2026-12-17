@@ -1,5 +1,4 @@
 databaseChangeLog:
-
   - changeSet:
       id: 001-courier-facts
       author: delivery
@@ -7,9 +6,8 @@ databaseChangeLog:
         - createTable:
             tableName: courier_facts
             columns:
-              - column: { name: courier_id, type: integer, constraints: { primaryKey: true, nullable: false } }
-              - column: { name: full_name, type: varchar(255), constraints: { nullable: false } }
-
+              - column: {name: courier_id, type: integer, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: full_name, type: varchar(255), constraints: {nullable: false}}
   - changeSet:
       id: 002-order-facts
       author: delivery
@@ -17,21 +15,20 @@ databaseChangeLog:
         - createTable:
             tableName: order_facts
             columns:
-              - column: { name: order_id, type: integer, constraints: { primaryKey: true, nullable: false } }
-              - column: { name: courier_id, type: integer }
-              - column: { name: status, type: varchar(20), constraints: { nullable: false } }
-              - column: { name: cancelled_by, type: varchar(10) }
-              - column: { name: created_at, type: timestamp, constraints: { nullable: false } }
-              - column: { name: assigned_at, type: timestamp }
-              - column: { name: picked_up_at, type: timestamp }
-              - column: { name: delivered_at, type: timestamp }
-              - column: { name: cancelled_at, type: timestamp }
+              - column: {name: order_id, type: integer, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: courier_id, type: integer}
+              - column: {name: status, type: varchar(20), constraints: {nullable: false}}
+              - column: {name: cancelled_by, type: varchar(10)}
+              - column: {name: created_at, type: timestamp, constraints: {nullable: false}}
+              - column: {name: assigned_at, type: timestamp}
+              - column: {name: picked_up_at, type: timestamp}
+              - column: {name: delivered_at, type: timestamp}
+              - column: {name: cancelled_at, type: timestamp}
         - createIndex:
             tableName: order_facts
             indexName: idx_order_facts_courier
             columns:
-              - column: { name: courier_id }
-
+              - column: {name: courier_id}
   - changeSet:
       id: 003-review-facts
       author: delivery
@@ -39,18 +36,17 @@ databaseChangeLog:
         - createTable:
             tableName: review_facts
             columns:
-              - column: { name: review_id, type: integer, constraints: { primaryKey: true, nullable: false } }
-              - column: { name: order_id, type: integer, constraints: { nullable: false } }
-              - column: { name: courier_id, type: integer, constraints: { nullable: false } }
-              - column: { name: rating, type: smallint, constraints: { nullable: false } }
-              - column: { name: created_at, type: timestamp, constraints: { nullable: false } }
+              - column: {name: review_id, type: integer, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: order_id, type: integer, constraints: {nullable: false}}
+              - column: {name: courier_id, type: integer, constraints: {nullable: false}}
+              - column: {name: rating, type: smallint, constraints: {nullable: false}}
+              - column: {name: created_at, type: timestamp, constraints: {nullable: false}}
         - createIndex:
             tableName: review_facts
             indexName: idx_review_facts_courier
             columns:
-              - column: { name: courier_id }
-              - column: { name: created_at }
-
+              - column: {name: courier_id}
+              - column: {name: created_at}
   - changeSet:
       id: 004-processed-events
       author: delivery
@@ -58,9 +54,8 @@ databaseChangeLog:
         - createTable:
             tableName: processed_events
             columns:
-              - column: { name: event_id, type: uuid, constraints: { primaryKey: true, nullable: false } }
-              - column: { name: processed_at, type: timestamp, defaultValueComputed: now(), constraints: { nullable: false } }
-
+              - column: {name: event_id, type: uuid, constraints: {primaryKey: true, nullable: false}}
+              - column: {name: processed_at, type: timestamp, defaultValueComputed: now(), constraints: {nullable: false}}
   - changeSet:
       id: 005-check-constraints
       author: delivery
